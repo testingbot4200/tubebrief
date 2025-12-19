@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TubeBrief - Professional YouTube Summaries</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fcfcfd;
+        }
+
+        .glass-morphism {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(229, 231, 235, 0.5);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .loader {
+            border-top-color: #ef4444;
+            animation: spinner 0.6s linear infinite;
+        }
+
+        @keyframes spinner {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .markdown-content h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: 1rem; color: #111827; }
+        .markdown-content h2 { font-size: 1.25rem; font-weight: 600; margin-top: 1.5rem; margin-bottom: 0.75rem; color: #1f2937; }
+        .markdown-content p { margin-bottom: 1rem; line-height: 1.6; color: #4b5563; }
+        .markdown-content ul { list-style-type: disc; padding-left: 1.5rem; margin-bottom: 1rem; color: #4b5563; }
+        .markdown-content li { margin-bottom: 0.5rem; }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .tab-active {
+            color: #ef4444;
+            border-bottom: 2px solid #ef4444;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-900">
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 glass-morphism border-b border-gray-100">
+        <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <div class="w-8 h-8 bg-red-600 rounded-lg flex items-center justify-center">
+                    <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 4-8 4z"/></svg>
+                </div>
+                <span class="text-xl font-bold tracking-tight">TubeBrief <span class="text-red-600">AI</span></span>
+            </div>
+            <div class="hidden md:flex items-center space-x-8 text-sm font-medium text-gray-600">
+                <a href="#" class="hover:text-red-600 transition">How it works</a>
+                <a href="#" class="hover:text-red-600 transition">Features</a>
+                <button class="bg-slate-900 text-white px-5 py-2 rounded-full hover:bg-red-700 transition duration-300 shadow-lg shadow-red-100">Try Pro</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-4xl mx-auto px-4 py-12">
+        <!-- Hero Section -->
+        <div class="text-center mb-12">
+            <h1 class="text-4xl md:text-5xl font-extrabold mb-4 tracking-tight">
+                Summarize YouTube Videos <br>
+                <span class="gradient-text">In Seconds.</span>
+            </h1>
+            <p class="text-gray-500 text-lg max-w-xl mx-auto">
+                Paste any YouTube or Shorts link and get a structured, multilingual AI summary instantly. Save time and extract core insights.
+            </p>
+        </div>
+
+        <!-- Input Area -->
+        <div class="bg-white p-2 rounded-2xl shadow-xl border border-gray-100 mb-12">
+            <div class="flex flex-col md:flex-row items-center gap-2">
+                <div class="relative flex-grow w-full">
+                    <div class="absolute inset-y-0 left-4 flex items-center pointer-events-none">
+                        <svg class="w-5 h-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20"><path d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z"></path></svg>
+                    </div>
+                    <input 
+                        type="text" 
+                        id="youtubeUrl" 
+                        placeholder="Paste YouTube or Shorts link here..." 
+                        class="w-full pl-12 pr-4 py-4 rounded-xl text-gray-700 focus:outline-none focus:ring-2 focus:ring-red-500/20 transition"
+                    >
+                </div>
+                <button 
+                    onclick="processVideo()" 
+                    id="submitBtn"
+                    class="w-full md:w-auto px-8 py-4 bg-red-600 text-white font-semibold rounded-xl hover:bg-red-700 active:scale-95 transition-all flex items-center justify-center gap-2 shadow-lg shadow-red-200"
+                >
+                    <span id="btnText">Generate Brief</span>
+                </button>
+            </div>
+            <div id="errorMsg" class="hidden mt-2 px-4 py-2 text-sm text-red-500 bg-red-50 rounded-lg"></div>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loadingState" class="hidden text-center py-20">
+            <div class="loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-12 w-12 mb-4 mx-auto"></div>
+            <p class="text-gray-600 font-medium animate-pulse">Analyzing video content and generating summary...</p>
+        </div>
+
+        <!-- Result Area -->
+        <div id="resultArea" class="hidden fade-in">
+            <!-- Video Preview Card -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 mb-6 flex flex-col md:flex-row gap-6">
+                <!-- Thumbnail Container -->
+                <div class="w-full md:w-72 aspect-video bg-gray-100 rounded-xl overflow-hidden flex-shrink-0 shadow-inner group relative">
+                    <img id="videoThumbnail" src="" alt="Video Thumbnail" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" onerror="handleThumbnailError(this)">
+                </div>
+                
+                <div class="flex flex-col justify-center py-2 flex-grow">
+                    <div id="videoTypeTag" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 mb-3 w-fit">
+                        YouTube Content
+                    </div>
+                    <h2 id="videoTitle" class="text-xl md:text-2xl font-bold text-gray-900 mb-2 leading-tight">Video Title</h2>
+                    <p id="videoMeta" class="text-sm text-gray-500 flex items-center gap-2 mb-4">
+                        <svg class="w-4 h-4 text-gray-400" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"></path></svg>
+                        <span id="videoIdDisplay">Loading...</span>
+                    </p>
+                    
+                    <button onclick="downloadThumbnail()" class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-white border border-gray-200 text-gray-700 text-sm font-semibold rounded-xl hover:bg-gray-50 hover:border-red-200 hover:text-red-600 transition-all shadow-sm w-fit">
+                        <svg class="w-4 h-4 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                        Download Thumbnail
+                    </button>
+                </div>
+            </div>
+
+            <!-- Summary Content Card -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="border-b border-gray-100 flex flex-col sm:flex-row items-center justify-between px-6 bg-gray-50/50">
+                    <!-- Tabs -->
+                    <div class="flex space-x-6">
+                        <button id="tabSummary" onclick="switchTab('summary')" class="py-4 text-sm font-semibold transition-all tab-active">
+                            Summary
+                        </button>
+                        <button id="tabPrompt" onclick="switchTab('prompt')" class="py-4 text-sm font-semibold text-gray-500 hover:text-gray-700 transition-all border-b-2 border-transparent">
+                            Expert Super-Prompt
+                        </button>
+                    </div>
+
+                    <div class="py-4 flex items-center gap-3">
+                        <div id="languageControl" class="flex items-center gap-2 mr-2">
+                            <label for="langSelect" class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Language</label>
+                            <select id="langSelect" onchange="changeLanguage()" class="bg-white border border-gray-200 rounded-lg px-2 py-1 text-xs font-medium focus:ring-2 focus:ring-red-500 outline-none cursor-pointer">
+                                <option value="English">English</option>
+                                <option value="Spanish">Español</option>
+                                <option value="French">Français</option>
+                                <option value="German">Deutsch</option>
+                                <option value="Arabic">العربية</option>
+                                <option value="Chinese">中文</option>
+                                <option value="Hindi">हिन्दी</option>
+                                <option value="Urdu">اردو</option>
+                                <option value="Japanese">日本語</option>
+                                <option value="Portuguese">Português</option>
+                            </select>
+                        </div>
+                        
+                        <button onclick="copyToClipboard()" class="flex items-center gap-2 px-3 py-1.5 bg-gray-100 text-gray-700 text-xs font-bold rounded-lg hover:bg-gray-200 transition-all" title="Copy Content">
+                            <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
+                            <span id="copyBtnLabel">Copy Summary</span>
+                        </button>
+
+                        <button onclick="downloadSummary()" class="p-2 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all" title="Download TXT">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                        </button>
+                    </div>
+                </div>
+                <div id="summaryDisplay" class="p-8 markdown-content min-h-[400px]">
+                    <!-- AI Content will load here -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="mt-20 border-t border-gray-100 py-12 bg-white">
+        <div class="max-w-6xl mx-auto px-4 text-center">
+            <p class="text-gray-400 text-sm mb-4">&copy; 2025 TubeBrief AI. All insights generated by Gemini 2.5 Flash.</p>
+        </div>
+    </footer>
+
+    <div id="toast" class="fixed bottom-8 left-1/2 transform -translate-x-1/2 px-6 py-3 bg-slate-900 text-white text-sm font-medium rounded-full shadow-2xl opacity-0 translate-y-4 transition-all duration-300 pointer-events-none">
+        Copied to clipboard!
+    </div>
+
+    <script>
+        window.handleThumbnailError = function(img) {
+            if (typeof currentVideoId === 'undefined' || !currentVideoId) return;
+            const id = currentVideoId;
+            if (img.src.includes('maxresdefault')) {
+                img.src = `https://img.youtube.com/vi/${id}/hqdefault.jpg`;
+            } else if (img.src.includes('hqdefault')) {
+                img.src = `https://img.youtube.com/vi/${id}/mqdefault.jpg`;
+            } else if (img.src.includes('mqdefault')) {
+                img.src = `https://img.youtube.com/vi/${id}/0.jpg`;
+            }
+        };
+
+        const apiKey = "";
+        let currentSummaryEnglish = "";
+        let currentPromptContent = "";
+        let currentVideoId = "";
+        let activeTab = 'summary';
+
+        async function apiCall(payload, retries = 5) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error('API Error');
+                    return await response.json();
+                } catch (err) {
+                    if (i === retries - 1) throw err;
+                    await new Promise(r => setTimeout(r, Math.pow(2, i) * 1000));
+                }
+            }
+        }
+
+        function extractVideoId(url) {
+            const regex = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|shorts\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
+            const match = url.match(regex);
+            return match ? match[1] : null;
+        }
+
+        async function downloadThumbnail() {
+            const thumbImg = document.getElementById('videoThumbnail');
+            if (!thumbImg || !thumbImg.src) return;
+            window.open(thumbImg.src, '_blank');
+            showToast("Thumbnail opened in new tab.");
+        }
+
+        async function switchTab(tab) {
+            if (tab === activeTab) return;
+            activeTab = tab;
+            
+            const summaryBtn = document.getElementById('tabSummary');
+            const promptBtn = document.getElementById('tabPrompt');
+            const langCtrl = document.getElementById('languageControl');
+            const copyLabel = document.getElementById('copyBtnLabel');
+
+            if (tab === 'summary') {
+                summaryBtn.classList.add('tab-active');
+                promptBtn.classList.remove('tab-active');
+                langCtrl.classList.remove('hidden');
+                copyLabel.innerText = "Copy Summary";
+                renderSummary(currentSummaryEnglish);
+                document.getElementById('langSelect').value = "English";
+            } else {
+                promptBtn.classList.add('tab-active');
+                summaryBtn.classList.remove('tab-active');
+                langCtrl.classList.add('hidden');
+                copyLabel.innerText = "Copy Super-Prompt";
+                
+                if (!currentPromptContent) {
+                    await generateSuperPrompt();
+                } else {
+                    renderSummary(currentPromptContent);
+                }
+            }
+        }
+
+        async function generateSuperPrompt() {
+            const display = document.getElementById('summaryDisplay');
+            display.innerHTML = `
+                <div class="flex flex-col items-center justify-center py-24">
+                    <div class="loader ease-linear rounded-full border-2 border-t-2 border-red-600 h-8 w-8 mb-4"></div>
+                    <p class="text-sm font-medium text-gray-500">Engineering an expert AI Super-Prompt...</p>
+                </div>
+            `;
+
+            try {
+                // Modified system prompt to generate the specific expert format requested
+                const systemPrompt = `You are an elite Prompt Engineer. Your task is to transform the provided video summary into an "Expert Super-Prompt".
+                The Super-Prompt must follow this exact structure:
+                1. # Role & Identity (Define a high-level expert based on video content).
+                2. # Context (Incorporate facts/knowledge from the video summary).
+                3. # Goals (What the user wants to achieve using this expert knowledge).
+                4. # Instructions (Step-by-step guidance for the LLM).
+                Ensure the tone is professional and the prompt is immediately usable in other LLMs. Use clean Markdown.`;
+
+                const userQuery = `Create an Expert Super-Prompt based on this video knowledge: \n\n${currentSummaryEnglish}`;
+
+                const payload = {
+                    contents: [{ parts: [{ text: userQuery }] }],
+                    systemInstruction: { parts: [{ text: systemPrompt }] }
+                };
+
+                const result = await apiCall(payload);
+                currentPromptContent = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                renderSummary(currentPromptContent);
+            } catch (err) {
+                showToast("Error generating Super-Prompt.");
+                switchTab('summary');
+            }
+        }
+
+        async function processVideo() {
+            const urlInput = document.getElementById('youtubeUrl').value.trim();
+            const errorMsg = document.getElementById('errorMsg');
+            const submitBtn = document.getElementById('submitBtn');
+            const resultArea = document.getElementById('resultArea');
+            const loadingState = document.getElementById('loadingState');
+
+            errorMsg.classList.add('hidden');
+            const videoId = extractVideoId(urlInput);
+
+            if (!videoId) {
+                errorMsg.innerText = "Invalid YouTube or Shorts URL.";
+                errorMsg.classList.remove('hidden');
+                return;
+            }
+
+            const isShort = urlInput.includes('/shorts/');
+            document.getElementById('videoTypeTag').innerText = isShort ? 'YouTube Short' : 'YouTube Video';
+            document.getElementById('videoTypeTag').className = isShort 
+                ? 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-800 mb-3 w-fit'
+                : 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 mb-3 w-fit';
+
+            currentVideoId = videoId;
+            currentPromptContent = ""; 
+            activeTab = 'summary';
+            
+            loadingState.classList.remove('hidden');
+            resultArea.classList.add('hidden');
+            submitBtn.disabled = true;
+
+            const thumbImg = document.getElementById('videoThumbnail');
+            thumbImg.src = `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`;
+            document.getElementById('videoIdDisplay').innerText = `ID: ${videoId}`;
+            
+            try {
+                // The system prompt here helps Gemini focus on gathering technical/specialized info for the summary
+                const systemPrompt = `Analyze the YouTube content. If there's no transcript, use your knowledge base or search to identify the content (especially for viral ASMR/AI videos). 
+                Generate a structured professional brief in Markdown. Include: # Executive Summary, ## Key Takeaways, ## Strategic Breakdown, and ## Conclusion. 
+                Focus on technical details or specialized knowledge that would be useful for a Super-Prompt.`;
+
+                const payload = {
+                    contents: [{ parts: [{ text: `Provide a detailed summary and technical breakdown of this video content: ${urlInput}` }] }],
+                    systemInstruction: { parts: [{ text: systemPrompt }] },
+                    tools: [{ "google_search": {} }]
+                };
+
+                const result = await apiCall(payload);
+                currentSummaryEnglish = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                
+                const titleMatch = currentSummaryEnglish.match(/^# (.*)/m);
+                document.getElementById('videoTitle').innerText = titleMatch ? titleMatch[1] : "TubeBrief Analysis";
+
+                renderSummary(currentSummaryEnglish);
+                document.getElementById('langSelect').value = "English";
+                document.getElementById('copyBtnLabel').innerText = "Copy Summary";
+                
+                loadingState.classList.add('hidden');
+                resultArea.classList.remove('hidden');
+            } catch (err) {
+                errorMsg.innerText = "Analysis failed. Video may be private.";
+                errorMsg.classList.remove('hidden');
+                loadingState.classList.add('hidden');
+            } finally {
+                submitBtn.disabled = false;
+            }
+        }
+
+        async function changeLanguage() {
+            const lang = document.getElementById('langSelect').value;
+            if (lang === "English") return renderSummary(currentSummaryEnglish);
+
+            const display = document.getElementById('summaryDisplay');
+            display.innerHTML = `<div class="py-24 text-center">Translating...</div>`;
+
+            try {
+                const payload = {
+                    contents: [{ parts: [{ text: `Translate this summary to ${lang} in professional tone: \n\n${currentSummaryEnglish}` }] }]
+                };
+                const result = await apiCall(payload);
+                renderSummary(result.candidates?.[0]?.content?.parts?.[0]?.text);
+            } catch (err) { showToast("Translation failed."); }
+        }
+
+        function renderSummary(markdown) {
+            const display = document.getElementById('summaryDisplay');
+            // Check if markdown exists, then parse it
+            if (markdown) {
+                const cleaned = markdown.replace(/^# .*\n?/, ''); 
+                display.innerHTML = marked.parse(cleaned);
+            }
+        }
+
+        function copyToClipboard() {
+            const text = document.getElementById('summaryDisplay').innerText;
+            const dummy = document.createElement("textarea");
+            document.body.appendChild(dummy);
+            dummy.value = text;
+            dummy.select();
+            document.execCommand('copy');
+            document.body.removeChild(dummy);
+            
+            const type = activeTab === 'summary' ? 'Summary' : 'Super-Prompt';
+            showToast(`${type} copied to clipboard!`);
+        }
+
+        function downloadSummary() {
+            const text = document.getElementById('summaryDisplay').innerText;
+            const blob = new Blob([text], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `TubeBrief_${currentVideoId}_${activeTab}.txt`;
+            a.click();
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+            setTimeout(() => toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none'), 3000);
+        }
+
+        document.getElementById('youtubeUrl').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') processVideo();
+        });
+    </script>
+</body>
+</html>
